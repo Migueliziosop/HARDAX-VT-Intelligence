@@ -17,6 +17,7 @@ El repositorio contiene el cliente web React/Vite, PWA y la configuración de Ca
 - Visualización de la respuesta JSON original.
 - Exportación a JSON y HTML autocontenido.
 - Interfaz adaptable a móvil y configuración PWA inicial.
+- En Android, las peticiones usan CapacitorHttp y la pila HTTP nativa para evitar las restricciones CORS del WebView.
 - TypeScript estricto, dependencias directas fijadas y auditoría de dependencias en GitHub Actions.
 
 ## Requisitos de desarrollo
@@ -48,7 +49,7 @@ El lockfile package-lock.json está versionado y los workflows usan npm ci para 
 - La clave web solo permanece en memoria React, pero eso no la convierte en un secreto: extensiones, XSS, herramientas de desarrollo o un dispositivo comprometido pueden acceder a ella.
 - No despliegues este cliente estático como servicio público multiusuario usando claves personales. Para eso hace falta un backend autenticado, con límites de uso y secretos guardados del lado servidor.
 - VirusTotal puede compartir los archivos enviados y sus indicadores con su comunidad según el servicio y la cuenta. No subas APK privados o confidenciales.
-- La app no sube automáticamente archivos.
+- La app no sube archivos automáticamente.
 
 Consulta SECURITY.md.
 
@@ -56,13 +57,14 @@ Consulta SECURITY.md.
 
 Las dependencias directas tienen versiones exactas en package.json. Dependabot revisa semanalmente los paquetes npm y mensualmente las GitHub Actions. La auditoría automatizada falla si detecta vulnerabilidades de severidad alta o crítica; los avisos moderados se muestran para revisión sin bloquear el APK.
 
-## Límites funcionales pendientes
+## Transporte y límites funcionales
 
-- La conexión directa desde el navegador depende de CORS y todavía necesita validación real.
-- La subida actual está limitada a 32 MB.
+- **Android APK:** CapacitorHttp está habilitado. Capacitor sustituye fetch/XMLHttpRequest por transporte HTTP nativo, por lo que las llamadas a VirusTotal no dependen del permiso CORS del WebView.
+- **Web/PWA en navegador:** la consulta directa puede seguir bloqueada por CORS. VirusTotal documenta la API REST y el encabezado x-apikey, pero no ofrece en la documentación consultada una garantía de CORS para cualquier origen web. Para uso web fiable haría falta un backend propio, autenticado y con protección de API Keys.
+- La subida actual está limitada a 32 MB. Los archivos mayores requieren el endpoint /files/upload_url.
 - Tras una subida se muestra el ID de análisis, pero falta consultar/pollear el resultado hasta que termine.
 - Falta una vista estructurada de atributos, motores, detecciones, metadatos y relaciones.
-- La compilación Android aún requiere una prueba de instalación y conectividad en un dispositivo físico.
+- La compilación Android requiere validación real de conectividad en un dispositivo físico.
 - GitHub Pages no está activado y no hay URL pública de producción.
 
 ## Compilación Android
@@ -71,7 +73,7 @@ El workflow .github/workflows/release-android.yml:
 1. Instala dependencias desde el lockfile.
 2. Construye los recursos web con rutas relativas a la raíz para Android.
 3. Genera el proyecto Android con Capacitor 9 si no existe un proyecto Gradle.
-4. Sincroniza Capacitor.
+4. Sincroniza Capacitor y aplica la configuración de CapacitorHttp.
 5. Configura JDK 21 y Android SDK Platform 37.0 / Build Tools 37.0.0.
 6. Compila assembleDebug, verifica la firma APK y valida el identificador de paquete.
 7. Sube el APK como artefacto y crea un GitHub prerelease con SHA-256 e instrucciones.
