@@ -1,12 +1,12 @@
 # HARDAX VT Intelligence
 
-Aplicación independiente para consultar informes de VirusTotal API v3. El primer cliente es una PWA web; el cliente Android nativo se desarrollará en una fase posterior.
+Aplicación independiente para consultar informes de VirusTotal API v3. El cliente web usa React/Vite y PWA; el paquete Android se genera con Capacitor 9 en GitHub Actions.
 
 ## Estado del proyecto
 
 **Versión de desarrollo: 0.1.2. Las versiones Android iniciales se publican como prereleases de prueba, no como versiones estables de Play Store.**
 
-El repositorio contiene el cliente web React/Vite, PWA y un contenedor Android basado en Capacitor. La compilación Android se genera en GitHub Actions a partir de cada etiqueta de versión v*.*.* y se publica como prerelease con APK, SHA-256 e instrucciones.
+El repositorio contiene el cliente web React/Vite, PWA y la configuración de Capacitor. La compilación Android se genera en GitHub Actions y se publica como prerelease con APK, SHA-256 e instrucciones.
 
 ## Funciones actuales
 
@@ -21,12 +21,14 @@ El repositorio contiene el cliente web React/Vite, PWA y un contenedor Android b
 
 ## Requisitos de desarrollo
 
-- Node.js 22.12 o posterior.
+- Node.js 24 o posterior.
 - npm 10.9 o posterior.
+- JDK 21 para compilación Android.
+- Android SDK Platform 37 y Build Tools 37.0.0 para Capacitor 9.
 - Git.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -38,7 +40,7 @@ npm run build
 npm audit --audit-level=high
 ```
 
-El workflow de GitHub crea el lockfile inicial si todavía no existe, instala con npm ci, revisa el árbol y ejecuta npm audit, TypeScript y el build. En el primer build verde sobre main, otro job guarda automáticamente package-lock.json en el repositorio. El lockfile y el directorio dist/ también se publican como artefactos. **Hasta que esa primera ejecución termine correctamente, package-lock.json seguirá ausente y la reproducibilidad local no estará cerrada.**
+El lockfile package-lock.json está versionado y los workflows usan npm ci para instalar exactamente el árbol fijado. No regeneran ni modifican el lockfile durante la compilación.
 
 ## Seguridad importante
 
@@ -52,7 +54,7 @@ Consulta SECURITY.md.
 
 ## Dependencias
 
-Las dependencias directas tienen versiones exactas en package.json. Dependabot revisa semanalmente los paquetes npm y mensualmente las GitHub Actions. La auditoría automatizada falla si detecta vulnerabilidades de severidad alta o crítica.
+Las dependencias directas tienen versiones exactas en package.json. Dependabot revisa semanalmente los paquetes npm y mensualmente las GitHub Actions. La auditoría automatizada falla si detecta vulnerabilidades de severidad alta o crítica; los avisos moderados se muestran para revisión sin bloquear el APK.
 
 ## Límites funcionales pendientes
 
@@ -60,18 +62,21 @@ Las dependencias directas tienen versiones exactas en package.json. Dependabot r
 - La subida actual está limitada a 32 MB.
 - Tras una subida se muestra el ID de análisis, pero falta consultar/pollear el resultado hasta que termine.
 - Falta una vista estructurada de atributos, motores, detecciones, metadatos y relaciones.
-- El lockfile generado por CI debe añadirse al repositorio.
-- El proyecto Android se genera reproduciblemente en CI con Capacitor; no se mantiene un proyecto Gradle duplicado en el repositorio.
+- La compilación Android aún requiere una prueba de instalación y conectividad en un dispositivo físico.
 - GitHub Pages no está activado y no hay URL pública de producción.
 
-## Roadmap inmediato
+## Compilación Android
 
-1. Conseguir una ejecución verde del workflow y revisar los artefactos.
-2. Incorporar el lockfile definitivo.
-3. Validar CORS, cuotas y respuestas reales de VirusTotal sin exponer la clave.
-4. Completar seguimiento de análisis y vistas estructuradas.
-5. Decidir si la PWA será estrictamente personal/local o usará un backend seguro.
-6. Probar el APK Android de cada prerelease en un dispositivo real.
+El workflow .github/workflows/release-android.yml:
+1. Instala dependencias desde el lockfile.
+2. Construye los recursos web con rutas relativas a la raíz para Android.
+3. Genera el proyecto Android con Capacitor 9 si no existe un proyecto Gradle.
+4. Sincroniza Capacitor.
+5. Configura JDK 21 y Android SDK Platform 37 / Build Tools 37.0.0.
+6. Compila assembleDebug, verifica la firma APK y valida el identificador de paquete.
+7. Sube el APK como artefacto y crea un GitHub prerelease con SHA-256 e instrucciones.
+
+Para ejecutarlo manualmente: GitHub → Actions → Android APK release → Run workflow → main.
 
 ## Versionado y Releases Android
 
