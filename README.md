@@ -2,22 +2,22 @@
 
 Herramienta independiente para consultar informes de VirusTotal API v3 desde una PWA instalable y, en una fase posterior, un cliente Android nativo.
 
-## Estado actual: scaffold 0.1.0
+## Estado actual: scaffold 0.1.0 integrado
 
-Este repositorio está inicializado. El paquete inicial de código fuente se entregó como archivo ZIP adjunto en la conversación de ChatGPT. Todavía no es una aplicación desplegada ni una APK instalable.
+El código fuente inicial ya está incorporado en este repositorio. Es una base de desarrollo, no una versión de producción: aún no hay APK compilable, despliegue público ni validación completa contra VirusTotal.
 
-## Alcance acordado
+## Funciones incluidas en el scaffold
 
 - Introducir manualmente una API Key de VirusTotal.
 - Calcular SHA-256 localmente de un APK seleccionado o consultar un hash pegado.
 - Consultar el informe existente mediante VirusTotal API v3.
-- Si VirusTotal responde que no existe el hash, ofrecer la subida del APK con confirmación explícita. Nunca subir automáticamente.
-- Mostrar y conservar la respuesta original completa de VirusTotal.
-- Exportar JSON completo y HTML autocontenido.
-- No incorporar motores de análisis propios de HARDAX Privacy Auditor.
-- Sin publicidad ni telemetría.
+- Si VirusTotal responde 404 y se seleccionó un APK, ofrecer su subida con confirmación explícita. Nunca subir automáticamente.
+- Mostrar la respuesta JSON recibida.
+- Exportar JSON y HTML autocontenido.
+- Interfaz web adaptable a móvil y manifest PWA inicial.
+- Workflow de GitHub Actions para validar TypeScript y compilar Vite.
 
-## Arquitectura prevista
+## Arquitectura
 
 - Web/PWA: React, TypeScript, Vite y vite-plugin-pwa.
 - Android futuro: Kotlin, Jetpack Compose, Android Keystore y Storage Access Framework.
@@ -43,20 +43,23 @@ npm run dev
 npm run build
 ```
 
-## Limitaciones conocidas del scaffold
+## Limitaciones pendientes
 
-- La integración directa desde navegador depende de que VirusTotal permita las solicitudes CORS desde el origen utilizado.
+- La integración directa desde navegador depende de que VirusTotal permita las solicitudes CORS desde el origen utilizado. Aún no se ha validado.
 - La subida inicial está limitada a 32 MB; los archivos mayores requieren implementar el flujo de URL de subida de VirusTotal.
-- La carpeta Android es documentación de arquitectura, no un proyecto Gradle compilable todavía.
-- No se ha validado aún una consulta real con una API Key.
-- No hay APK de instalación ni URL PWA de producción en esta etapa.
+- Tras subir un archivo, falta consultar el recurso de análisis hasta obtener el resultado final.
+- Falta mejorar la presentación estructurada de atributos, motores, detecciones y metadatos del informe.
+- Las dependencias aún necesitan fijarse y generar un lockfile reproducible.
+- El workflow está creado, pero no hay ejecución de CI confirmada todavía.
+- La carpeta Android es documentación de arquitectura, no un proyecto Gradle compilable.
+- No hay APK de instalación ni URL PWA de producción.
 
 ## Próximos hitos
 
-1. Incorporar el código fuente completo al repositorio.
-2. Fijar versiones de dependencias y validar compilación TypeScript/Vite.
-3. Completar manejo de errores, cuotas y consulta del estado de análisis tras una subida.
-4. Probar la compatibilidad CORS real de VirusTotal.
-5. Configurar GitHub Pages solo después de una compilación correcta y revisar el modelo de seguridad de la API Key.
-6. Diseñar y compilar el cliente Android nativo.
-
+1. Fijar dependencias y generar lockfile.
+2. Obtener una compilación limpia y revisar errores de TypeScript/Vite.
+3. Completar seguimiento de análisis, cuotas y errores de API.
+4. Validar CORS y el comportamiento real de VirusTotal.
+5. Elegir un modelo seguro para la API Key antes de publicar la PWA.
+6. Configurar GitHub Pages cuando la compilación y el modelo de seguridad estén listos.
+7. Diseñar y compilar el cliente Android nativo.
