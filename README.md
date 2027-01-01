@@ -24,7 +24,7 @@ El repositorio contiene el cliente web React/Vite, PWA y la configuración de Ca
 - Node.js 24 o posterior.
 - npm 10.9 o posterior.
 - JDK 21 para compilación Android.
-- Android SDK Platform 37 y Build Tools 37.0.0 para Capacitor 9.
+- Android SDK Platform 37.0 y Build Tools 37.0.0 para Capacitor 9.
 - Git.
 
 ```bash
@@ -72,7 +72,7 @@ El workflow .github/workflows/release-android.yml:
 2. Construye los recursos web con rutas relativas a la raíz para Android.
 3. Genera el proyecto Android con Capacitor 9 si no existe un proyecto Gradle.
 4. Sincroniza Capacitor.
-5. Configura JDK 21 y Android SDK Platform 37 / Build Tools 37.0.0.
+5. Configura JDK 21 y Android SDK Platform 37.0 / Build Tools 37.0.0.
 6. Compila assembleDebug, verifica la firma APK y valida el identificador de paquete.
 7. Sube el APK como artefacto y crea un GitHub prerelease con SHA-256 e instrucciones.
 
