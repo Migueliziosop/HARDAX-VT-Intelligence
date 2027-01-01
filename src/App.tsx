@@ -87,7 +87,7 @@ export default function App() {
       <header>
         <div className="brand">
           <ShieldCheck />
-          <div><b>HARDAX VT</b><small>INTELLIGENCE · 0.1.1</small></div>
+          <div><b>HARDAX VT</b><small>INTELLIGENCE · 0.1.2</small></div>
         </div>
         <span className="pill">LOCAL-FIRST</span>
       </header>
