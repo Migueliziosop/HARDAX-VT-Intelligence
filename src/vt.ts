@@ -49,7 +49,9 @@ async function request(
       }
     });
   } catch {
-    throw new Error('No se pudo conectar con VirusTotal. Comprueba Internet y recuerda que el navegador puede bloquear la solicitud por CORS.');
+    throw new Error(
+      'No se recibió respuesta de VirusTotal. En la versión web puede ser un bloqueo CORS del navegador; en Android comprueba la conexión a Internet y que instalaste la versión más reciente de la app.'
+    );
   }
 
   const body: VtEnvelope = await response.json().catch(() => ({}));
