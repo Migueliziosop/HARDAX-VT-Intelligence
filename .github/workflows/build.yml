@@ -29,10 +29,13 @@ jobs:
           node-version: 22
           package-manager-cache: false
 
-      - name: Generate lockfile from exact direct dependency versions
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Create initial lockfile when needed
+        run: |
+          if [ ! -f package-lock.json ]; then
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          fi
 
-      - name: Install from generated lockfile
+      - name: Install exact dependency tree
         run: npm ci --no-audit --no-fund
 
       - name: Check dependency tree
@@ -47,8 +50,7 @@ jobs:
       - name: Production build
         run: npm run build
 
-      - name: Upload generated lockfile for review
-        if: always() && hashFiles('package-lock.json') != ''
+      - name: Upload generated lockfile
         uses: actions/upload-artifact@v7
         with:
           name: npm-lockfile
@@ -57,10 +59,38 @@ jobs:
           retention-days: 14
 
       - name: Upload production build
-        if: success()
         uses: actions/upload-artifact@v7
         with:
           name: hardax-vt-intelligence-web
           path: dist/
           if-no-files-found: error
           retention-days: 14
+
+  persist-lockfile:
+    name: Commit reproducible npm lockfile
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download generated lockfile
+        uses: actions/download-artifact@v7
+        with:
+          name: npm-lockfile
+          path: .
+
+      - name: Commit lockfile when changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "package-lock.json is already up to date."
+            exit 0
+          fi
+          git commit -m "build: commit reproducible npm lockfile"
+          git push
