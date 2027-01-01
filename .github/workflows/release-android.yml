@@ -130,6 +130,7 @@ jobs:
           SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           "$SDK_ROOT/build-tools/37.0.0/apksigner" verify --verbose "$APK_DEST"
           "$SDK_ROOT/build-tools/37.0.0/aapt" dump badging "$APK_DEST" | grep -F "package: name='com.migueliziosop.hardaxvt'"
+          "$SDK_ROOT/build-tools/37.0.0/aapt" dump permissions "$APK_DEST" | grep -F "android.permission.INTERNET"
           sha256sum "$APK_DEST" > release/SHA256SUMS.txt
           cat > release/INSTALL.txt <<EOF
           HARDAX VT Intelligence ${VERSION}
