@@ -4,9 +4,9 @@ Aplicación independiente para consultar informes de VirusTotal API v3. El prime
 
 ## Estado del proyecto
 
-**Versión de desarrollo: 0.1.1. No es una versión de producción.**
+**Versión de desarrollo: 0.1.2. Las versiones Android iniciales se publican como prereleases de prueba, no como versiones estables de Play Store.**
 
-El repositorio contiene el cliente web inicial, la configuración de TypeScript/Vite/PWA y validaciones automatizadas. Todavía no existe APK Android, despliegue público ni validación completa de las llamadas reales a VirusTotal.
+El repositorio contiene el cliente web React/Vite, PWA y un contenedor Android basado en Capacitor. La compilación Android se genera en GitHub Actions a partir de cada etiqueta de versión v*.*.* y se publica como prerelease con APK, SHA-256 e instrucciones.
 
 ## Funciones actuales
 
@@ -61,7 +61,7 @@ Las dependencias directas tienen versiones exactas en package.json. Dependabot r
 - Tras una subida se muestra el ID de análisis, pero falta consultar/pollear el resultado hasta que termine.
 - Falta una vista estructurada de atributos, motores, detecciones, metadatos y relaciones.
 - El lockfile generado por CI debe añadirse al repositorio.
-- La carpeta android/ todavía es documentación, no un proyecto Gradle.
+- El proyecto Android se genera reproduciblemente en CI con Capacitor; no se mantiene un proyecto Gradle duplicado en el repositorio.
 - GitHub Pages no está activado y no hay URL pública de producción.
 
 ## Roadmap inmediato
@@ -71,4 +71,16 @@ Las dependencias directas tienen versiones exactas en package.json. Dependabot r
 3. Validar CORS, cuotas y respuestas reales de VirusTotal sin exponer la clave.
 4. Completar seguimiento de análisis y vistas estructuradas.
 5. Decidir si la PWA será estrictamente personal/local o usará un backend seguro.
-6. Crear y compilar el cliente Android nativo.
+6. Probar el APK Android de cada prerelease en un dispositivo real.
+
+## Versionado y Releases Android
+
+La versión de la app vive en package.json y debe coincidir exactamente con la etiqueta Git. Para publicar la siguiente versión:
+
+1. Incrementa version en package.json (por ejemplo, 0.1.2 → 0.1.3).
+2. Actualiza el número visible en src/App.tsx.
+3. Espera a que la validación de main termine correctamente.
+4. Crea y publica una etiqueta anotada v0.1.3 apuntando al commit validado.
+5. El workflow Android valida la coincidencia de versiones, compila web y APK, y crea un GitHub Release prerelease con el APK y su SHA-256.
+
+El APK inicial se construye como debug firmado automáticamente por Gradle. Es instalable para pruebas, pero no es una firma de distribución estable ni debe reutilizarse como clave de Play Store. La firma de producción requerirá un keystore privado guardado en GitHub Actions Secrets y una política de custodia/rotación de claves.
