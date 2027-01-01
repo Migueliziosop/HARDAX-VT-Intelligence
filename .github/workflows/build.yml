@@ -1,4 +1,4 @@
-name: Build validation
+name: Build and dependency validation
 
 on:
   push:
@@ -10,18 +10,56 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build:
+  validate:
+    name: Type-check, audit and production build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: npm
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-      - name: Type-check and build
+          node-version: 22.12.0
+
+      - name: Generate lockfile from exact direct dependency versions
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Install from generated lockfile
+        run: npm ci --no-audit --no-fund
+
+      - name: Check dependency tree
+        run: npm ls --depth=0
+
+      - name: Audit production and development dependencies
+        run: npm audit --audit-level=high
+
+      - name: TypeScript validation
+        run: npm run typecheck
+
+      - name: Production build
         run: npm run build
+
+      - name: Upload generated lockfile for review
+        if: always() && hashFiles('package-lock.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-lockfile
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload production build
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hardax-vt-intelligence-web
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
