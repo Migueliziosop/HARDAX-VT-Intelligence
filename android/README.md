@@ -15,6 +15,12 @@ HARDAX VT Intelligence packages the React/Vite client for Android with Capacitor
 
 The workflow uses android-actions/setup-android@v4 with only platform-tools. It deliberately does not request the removed legacy SDK package named tools.
 
+## Native HTTP and VirusTotal
+
+The CapacitorHttp plugin is bundled with @capacitor/core and is enabled in capacitor.config.ts. On Android, this patches fetch and XMLHttpRequest to use native HTTP libraries, avoiding WebView CORS restrictions for the VirusTotal API. The app continues to use the documented VirusTotal API v3 base URL and x-apikey request header.
+
+This native transport does not remove browser CORS restrictions from the separate web/PWA build. Browser deployments may need a secured backend proxy. Never put a personal VirusTotal API key in a public backend or public source repository.
+
 ## Automated APK releases
 
 Run .github/workflows/release-android.yml manually from the Actions tab or push a tag matching the version in package.json.
@@ -24,7 +30,7 @@ The workflow:
 - installs the exact npm dependency tree and runs the dependency audit;
 - builds the Vite assets with root-relative paths for Android WebView;
 - generates the Android Gradle project only when it is missing;
-- synchronizes Capacitor plugins and web assets;
+- synchronizes Capacitor plugins and web assets, including CapacitorHttp;
 - installs the Android 37.0 platform and Build Tools 37.0.0;
 - builds assembleDebug;
 - verifies APK signature and application ID;
@@ -41,5 +47,5 @@ The prerelease APK uses Gradle's standard debug signing key. It is suitable for 
 ## Security and functional validation
 
 - API keys must never be committed or logged.
-- Android network requests currently use the web client transport; validate VirusTotal connectivity and CORS behavior on a physical device.
+- Test VirusTotal connectivity on a physical Android device after installing the newly built APK.
 - APK uploads to VirusTotal require explicit confirmation.
