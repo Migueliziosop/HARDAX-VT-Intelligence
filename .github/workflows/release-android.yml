@@ -46,6 +46,8 @@ jobs:
           npm audit --audit-level=high
 
       - name: Validate TypeScript and build web assets
+        env:
+          CAPACITOR_BUILD: 'true'
         run: |
           npm run typecheck
           npm run build
