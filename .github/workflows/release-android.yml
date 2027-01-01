@@ -42,7 +42,7 @@ jobs:
             exit 1
           fi
           EXPECTED_TAG="v$VERSION"
-          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF_NAME" != "$EXPECTED_TAG" ]; then
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "$EXPECTED_TAG" ]; then
             echo "::error::Git tag $GITHUB_REF_NAME does not match package version $EXPECTED_TAG"
             exit 1
           fi
@@ -153,7 +153,7 @@ jobs:
           retention-days: 30
 
       - name: Publish GitHub prerelease
-        if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
+        if: success() && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag')
         uses: softprops/action-gh-release@v3
         with:
           name: HARDAX VT Intelligence v${{ steps.version.outputs.version }}
