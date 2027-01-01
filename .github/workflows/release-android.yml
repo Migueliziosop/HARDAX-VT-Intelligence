@@ -2,6 +2,7 @@ name: Android APK release
 
 on:
   push:
+    branches: [main]
     tags:
       - 'v*.*.*'
   workflow_dispatch:
@@ -152,6 +153,7 @@ jobs:
           retention-days: 30
 
       - name: Publish GitHub prerelease
+        if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
         uses: softprops/action-gh-release@v3
         with:
           name: HARDAX VT Intelligence v${{ steps.version.outputs.version }}
