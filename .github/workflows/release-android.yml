@@ -1,0 +1,101 @@
+name: Android APK release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    name: Validate and build Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout tagged source
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Verify tag matches app version
+        shell: bash
+        run: |
+          VERSION="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$VERSION" ]; then
+            echo "::error::Git tag $GITHUB_REF_NAME does not match package version $VERSION"
+            exit 1
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm ci --no-audit --no-fund
+          npm ls --depth=0
+          npm audit --audit-level=high
+
+      - name: Validate TypeScript and build web assets
+        run: |
+          npm run typecheck
+          npm run build
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK platform
+        run: sdkmanager "platforms;android-37" "build-tools;37.0.0" "platform-tools"
+
+      - name: Build installable debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace assembleDebug
+
+      - name: Prepare release APK
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME}"
+          mkdir -p release
+          cp android/app/build/outputs/apk/debug/app-debug.apk "release/HARDAX-VT-Intelligence-${VERSION}-android.apk"
+          sha256sum "release/HARDAX-VT-Intelligence-${VERSION}-android.apk" > release/SHA256SUMS.txt
+          cat > release/INSTALL.txt <<EOF
+          HARDAX VT Intelligence ${VERSION}
+          Android APK de pruebas firmado con la clave debug estándar de Gradle.
+          Es instalable para pruebas, pero NO es una compilación firmada para distribución final de Play Store.
+          Comprueba el SHA-256 antes de instalar.
+          EOF
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: HARDAX VT Intelligence ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          generate_release_notes: true
+          prerelease: true
+          files: |
+            release/HARDAX-VT-Intelligence-${{ github.ref_name }}-android.apk
+            release/SHA256SUMS.txt
+            release/INSTALL.txt
