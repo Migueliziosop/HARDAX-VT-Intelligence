@@ -66,6 +66,36 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Create named web distribution package
+        run: |
+          mkdir -p release/HARDAX-VT-Intelligence-Web
+          cp -R dist/. release/HARDAX-VT-Intelligence-Web/
+          cat > release/HARDAX-VT-Intelligence-Web/LEEME.txt <<'EOF'
+          HARDAX VT Intelligence - paquete web de producción
+
+          CONTENIDO
+          Los archivos de esta carpeta son el resultado de producción generado por Vite.
+          No es un APK Android. Para probarlo, sirve esta carpeta desde un servidor web
+          estático. No abras index.html directamente como file:// porque las rutas PWA
+          y los módulos requieren un servidor HTTP/HTTPS.
+
+          IMPORTANTE SOBRE LA API KEY
+          Esta versión web mantiene la clave solo en memoria de la sesión React, pero
+          no puede protegerla frente a extensiones, XSS, herramientas de desarrollo o
+          un dispositivo comprometido. No la despliegues como servicio multiusuario.
+          No subas APK privados o confidenciales a VirusTotal.
+          EOF
+          cd release
+          zip -qr HARDAX-VT-Intelligence-Web.zip HARDAX-VT-Intelligence-Web
+
+      - name: Upload named web distribution package
+        uses: actions/upload-artifact@v7
+        with:
+          name: HARDAX-VT-Intelligence-Web
+          path: release/HARDAX-VT-Intelligence-Web.zip
+          if-no-files-found: error
+          retention-days: 14
+
   persist-lockfile:
     name: Commit reproducible npm lockfile
     needs: validate
