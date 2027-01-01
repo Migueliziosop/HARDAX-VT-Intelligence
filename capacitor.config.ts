@@ -8,6 +8,11 @@ const config: CapacitorConfig = {
     backgroundColor: '#000000'
   },
   plugins: {
+    // Use Capacitor's native HTTP stack on Android/iOS to avoid WebView CORS
+    // restrictions when calling the VirusTotal API directly.
+    CapacitorHttp: {
+      enabled: true
+    },
     SplashScreen: {
       launchAutoHide: true,
       backgroundColor: '#000000'
