@@ -1,10 +1,10 @@
 {
   "name": "hardax-vt-intelligence",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "engines": {
-    "node": ">=22.12.0",
+    "node": ">=24.0.0",
     "npm": ">=10.9.0"
   },
   "packageManager": "npm@10.9.2",
@@ -13,12 +13,14 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "check": "npm run typecheck && npm run build"
+    "check": "npm run typecheck && npm run build",
+    "cap:sync": "cap sync android"
   },
   "dependencies": {
     "lucide-react": "1.98.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "@capacitor/core": "9.2.1"
   },
   "devDependencies": {
     "@types/react": "19.3.4",
@@ -26,6 +28,8 @@
     "@vitejs/plugin-react": "6.4.0",
     "typescript": "5.9.3",
     "vite": "8.4.0",
-    "vite-plugin-pwa": "2.0.0"
+    "vite-plugin-pwa": "2.0.0",
+    "@capacitor/cli": "9.2.1",
+    "@capacitor/android": "9.2.1"
   }
 }
