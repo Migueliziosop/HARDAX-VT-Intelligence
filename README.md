@@ -38,7 +38,7 @@ npm run build
 npm audit --audit-level=high
 ```
 
-El workflow de GitHub genera un lockfile temporal a partir de las versiones directas exactas, instala con npm ci, revisa el árbol y ejecuta npm audit, TypeScript y el build. El lockfile generado y el directorio dist/ se publican como artefactos de la ejecución. **El lockfile aún debe incorporarse al repositorio para que las instalaciones locales también sean totalmente reproducibles.**
+El workflow de GitHub crea el lockfile inicial si todavía no existe, instala con npm ci, revisa el árbol y ejecuta npm audit, TypeScript y el build. En el primer build verde sobre main, otro job guarda automáticamente package-lock.json en el repositorio. El lockfile y el directorio dist/ también se publican como artefactos. **Hasta que esa primera ejecución termine correctamente, package-lock.json seguirá ausente y la reproducibilidad local no estará cerrada.**
 
 ## Seguridad importante
 
